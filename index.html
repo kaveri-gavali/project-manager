@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow - Project Manager</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;padding:15px}
+.header{background:#4f46e5;color:#fff;padding:18px;border-radius:14px;text-align:center}
+.header h1{font-size:24px}.header p{font-size:13px;opacity:.9;margin-top:4px}
+.search-box{background:#fff;padding:12px;border-radius:14px;margin:15px 0}
+.search-box input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.add-box{background:#fff;padding:15px;border-radius:14px;margin:0 0 15px;display:flex;gap:8px;flex-wrap:wrap}
+.add-box input,.add-box select{flex:1;padding:12px;border:1px solid #ddd;border-radius:10px;min-width:140px}
+.add-box button{background:#4f46e5;color:#fff;border:none;padding:12px 18px;border-radius:10px;font-weight:bold}
+.board{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.board{grid-template-columns:1fr 1fr 1fr}}
+.col{background:#fff;border-radius:14px;padding:12px;min-height:200px}
+.col h3{padding:8px;border-radius:8px;text-align:center;color:#fff;font-size:15px}
+.todo h3{background:#f59e0b}.doing h3{background:#3b82f6}.done h3{background:#22c55e}
+.card{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin-top:10px}
+.card b{font-size:15px}.card p{font-size:12px;color:#64748b;margin:4px 0}
+.card span{font-size:11px;background:#e0e7ff;padding:3px 8px;border-radius:20px}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btns button{flex:1;padding:7px;border:none;border-radius:7px;font-size:12px;font-weight:bold}
+.move{background:#4f46e5;color:#fff}.del{background:#fee2e2;color:#dc2626}
+.empty{text-align:center;color:#94a3b8;font-size:13px;margin-top:15px}
+.footer{text-align:center;color:#94a3b8;font-size:12px;margin:15px}
+</style>
+</head>
+<body>
+<div class="header"><h1>✅ TaskFlow</h1><p>Task 3 - Project Management Tool | CodeAlpha Internship</p></div>
+<div class="search-box"><input id="search" oninput="render()" placeholder="🔍 Task shodha... ex: Website"></div>
+<div class="add-box">
+<input id="title" placeholder="Task nav liha - ex: Website Design">
+<input id="person" placeholder="Konala dyaycha? - ex: Kaveri">
+<select id="priority"><option>High Priority</option><option>Medium Priority</option><option>Low Priority</option></select>
+<button onclick="addTask()">+ Add Task</button>
+</div>
+<div class="board">
+<div class="col todo"><h3>📝 TO DO</h3><div id="todo"></div></div>
+<div class="col doing"><h3>⚡ DOING</h3><div id="doing"></div></div>
+<div class="col done"><h3>✅ DONE</h3><div id="done"></div></div>
+</div>
+<p class="footer">Made by Kaveri Gavali | Project Manager</p>
+<script>
+let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+if(tasks.length==0){tasks=[
+{title:'Website Design',person:'Kaveri',priority:'High Priority',status:'todo'},
+{title:'Login Page Banva',person:'Kaveri',priority:'Medium Priority',status:'doing'},
+{title:'GitHub Repo Banavla',person:'Kaveri',priority:'Low Priority',status:'done'}];save();}
+function save(){localStorage.setItem('tasks',JSON.stringify(tasks));render();}
+function addTask(){
+let t=document.getElementById('title').value;
+let p=document.getElementById('person').value||'Kaveri';
+let pr=document.getElementById('priority').value;
+if(!t){alert('Task nav liha!');return;}
+tasks.push({title:t,person:p,priority:pr,status:'todo'});
+document.getElementById('title').value='';
+save();
+}
+function move(i,dir){
+let order=['todo','doing','done'];
+let idx=order.indexOf(tasks[i].status)+dir;
+if(idx<0||idx>2)return;
+tasks[i].status=order[idx];save();
+}
+function del(i){if(confirm('Delete karaycha?')){tasks.splice(i,1);save();}}
+function render(){
+let q=(document.getElementById('search')?.value||'').toLowerCase();
+['todo','doing','done'].forEach(s=>{
+let div=document.getElementById(s);
+div.innerHTML='';
+let list=tasks.map((t,i)=>({t,i})).filter(x=>x.t.status==s && (x.t.title.toLowerCase().includes(q)||x.t.person.toLowerCase().includes(q)));
+if(list.length==0)div.innerHTML='<p class="empty">Kahi nahi</p>';
+list.forEach(({t,i})=>{
+div.innerHTML+=`<div class="card"><b>${t.title}</b><p>👤 ${t.person}</p><span>${t.priority}</span><div class="btns"><button class="move" onclick="move(${i},-1)">← Back</button><button class="move" onclick="move(${i},1)">Next →</button><button class="del" onclick="del(${i})">Delete</button></div></div>`;
+});
+});
+}
+render();
+</script>
+</body>
+</html>
